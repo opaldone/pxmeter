@@ -14,7 +14,7 @@ qt_add_executable(pxmeter
 	cms/pxopacity/pxopacity.h
 	cms/pxrules/pxrules.h
 	cms/pxutils/pxdragger.h
-	cms/pxwindow/lib/mover.h
+	cms/mover/mover.h
 	cms/pxwindow/pxwindow.h
 	cms/pxinfo/pxinfo.h
 	cms/pxrule/pxrule.h
@@ -25,7 +25,7 @@ qt_add_executable(pxmeter
 
 	cms/pxopacity/pxopacity.cpp
 	cms/pxutils/pxdragger.cpp
-	cms/pxwindow/lib/mover.cpp
+	cms/mover/mover.cpp
 	cms/pxrules/pxrules.cpp
 	cms/pxwindow/pxwindow.cpp
 	cms/pxinfo/pxinfo.cpp

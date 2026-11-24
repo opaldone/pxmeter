@@ -4,37 +4,29 @@
 #include <QApplication>
 #include "pxrule.h"
 
-PxRule::PxRule(bool isVert, double opacity):
+PxRule::PxRule(bool is_vert_in, double opacity):
 	QWidget(
 		nullptr,
 		Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::WindowDoesNotAcceptFocus
 	)
 {
+    is_vert = is_vert_in;
 	QPalette pl = palette();
-	pl.setColor(backgroundRole(), BG_DARK);
+	pl.setColor(backgroundRole(), BG_LINE);
 	setPalette(pl);
 	setAutoFillBackground(true);
-
 	setWindowOpacity(opacity);
+}
 
-    QScreen *screen = this->screen();
+void PxRule::resa() {
+    QScreen *scre = screen();
 
-	if (isVert) {
-		resize(1, screen->availableSize().height());
+	if (is_vert) {
+		resize(1, scre->availableSize().height());
 		setMaximumSize(1, height());
 		return;
 	}
 
-	resize(screen->availableSize().width(), 1);
+	resize(scre->availableSize().width(), 1);
 	setMaximumSize(width(), 1);
-}
-
-void PxRule::recolor() {
-	QPalette pal = palette();
-	QColor cb = pal.color(backgroundRole());
-
-	if (cb == BG_DARK) pal.setColor(backgroundRole(), BG_LIGHT);
-	else pal.setColor(backgroundRole(), BG_DARK);
-
-	setPalette(pal);
 }

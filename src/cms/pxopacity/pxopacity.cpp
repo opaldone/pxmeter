@@ -1,8 +1,5 @@
-#include <QApplication>
-// #include <QDesktopWidget>
 #include <QSlider>
 #include <QLabel>
-#include <QStyle>
 #include <QHBoxLayout>
 #include "pxopacity.h"
 
@@ -17,7 +14,7 @@ void PxOpacity::posMe()
 	int wi = MY_SIZE;
 	QPoint cp = cursor().pos();
 	setGeometry(cp.x(), cp.y(), he, wi);
-	setWindowTitle("Opacity");
+    setCursor(Qt::ClosedHandCursor);
 	gui();
 }
 
@@ -56,5 +53,10 @@ void PxOpacity::changeValue(int val)
 	double ov = val / 100.00;
 	label->setNum(ov);
 	parentWidget()->setWindowOpacity(ov);
+	parentWidget()->activateWindow();
+}
+
+void PxOpacity::callRelease()
+{
 	parentWidget()->activateWindow();
 }

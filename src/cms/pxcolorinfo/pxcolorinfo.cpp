@@ -11,7 +11,7 @@ PxColorInfo::PxColorInfo(QWidget* parent): PxDragger(parent)
 void PxColorInfo::posMe()
 {
 	setGeometry(0, 0, 150, 50);
-	setCursor(Qt::SizeAllCursor);
+	setCursor(Qt::ClosedHandCursor);
 	show();
 	gui();
 }
