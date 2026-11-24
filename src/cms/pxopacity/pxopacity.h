@@ -24,6 +24,9 @@ class PxOpacity: public PxDragger
 
 	public slots:
 		void changeValue(int val);
+
+	protected:
+		void callRelease();
 };
 
 #endif // PXOPACITY_H

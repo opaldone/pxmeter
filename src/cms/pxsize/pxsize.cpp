@@ -12,17 +12,16 @@ void PxSize::posMe()
 {
     QRect rec = screen()->geometry();
 
-	QRect me = geometry();
-	move((rec.width()/2 - me.width()/2), 0);
+    setGeometry((rec.width()/2 - 35), 20, 50, 50);
+	setCursor(Qt::ClosedHandCursor);
+
 	QPalette pal = palette();
 	pal.setColor(foregroundRole(), QColor("#ffffff"));
-	pal.setColor(backgroundRole(), QColor("#2C5DE5"));
+	pal.setColor(backgroundRole(), QColor("#575757"));
 	setPalette(pal);
-	setCursor(Qt::SizeAllCursor);
 
 	gui();
 	show();
-    setFixedSize(70, 50);
 }
 
 void PxSize::gui()
@@ -30,10 +29,9 @@ void PxSize::gui()
 	lbl = new QLabel("1111", this);
 	lbl->setAlignment(Qt::AlignCenter);
 	QFont ff = lbl->font();
-	ff.setPointSize(12);
+	ff.setPointSize(10);
 	lbl->setFont(ff);
 	QBoxLayout* box = new QBoxLayout(QBoxLayout::LeftToRight);
-	box->setContentsMargins(7, 7, 7, 7);
 	box->addWidget(lbl);
 	setLayout(box);
 }

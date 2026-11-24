@@ -8,12 +8,12 @@ class PxRule: public QWidget
 	Q_OBJECT
 
 	private:
-		const QColor BG_DARK = QColor(231, 75, 75);
-		const QColor BG_LIGHT = QColor(255, 225, 75);
+        bool is_vert;
+		const QColor BG_LINE = QColor("#2C5DE5");
 
 	public:
 		explicit PxRule(bool isVert, double opacity);
-		void recolor();
+        void resa();
 };
 
 #endif // PXRULE_H

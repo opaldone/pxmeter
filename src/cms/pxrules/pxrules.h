@@ -7,18 +7,21 @@ class QRect;
 class PxRules
 {
 	private:
-		bool vis_lines = false;
-		PxRule* ln_top;
-		PxRule* ln_left;
-		PxRule* ln_bottom;
-		PxRule* ln_right;
-
+        double opa;
+        bool is_dark;
+		PxRule *ln_top = nullptr;
+		PxRule *ln_left = nullptr;
+		PxRule *ln_bottom = nullptr;
+		PxRule *ln_right = nullptr;
 
 	public:
 		explicit PxRules(double opacity);
-		void toggleLines();
-		void recolor();
+        bool isvis();
 		void move(QRect* gm);
+        void resa_lines();
+        void add_lines(QRect* gm);
+        void remove_lines();
+		void toggle_lines(QRect* gm);
 };
 
 #endif // PXRULES_H

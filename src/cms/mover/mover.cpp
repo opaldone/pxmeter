@@ -33,16 +33,24 @@ int Mover::doMoveX(int x_in, int y_in, int st, bool do_screen)
     }
 
 	int ret_val = x_in;
+    int iwi = img_desk.width() - 1;
 
 	QRgb pix_prev = getPx(ret_val, y_in);
 	QRgb pix_next = pix_prev;
 
 	while (pix_prev == pix_next) {
 		ret_val = ret_val + st;
+
         if (ret_val < 0) {
             ret_val = 0;
             break;
         }
+
+        if (ret_val >= iwi) {
+            ret_val = iwi;
+            break;
+        }
+
 		pix_next = getPx(ret_val, y_in);
 	}
 
@@ -56,12 +64,24 @@ int Mover::doMoveY(int x_in, int y_in, int st, bool do_screen)
     }
 
 	int ret_val = y_in;
+    int ihi = img_desk.height() - 1;
 
 	QRgb pix_prev = getPx(x_in, ret_val);
 	QRgb pix_next = pix_prev;
 
 	while (pix_prev == pix_next) {
 		ret_val = ret_val + st;
+
+        if (ret_val <= 0) {
+            ret_val = 0;
+            break;
+        }
+
+        if (ret_val >= ihi) {
+            ret_val = ihi;
+            break;
+        }
+
 		pix_next = getPx(x_in, ret_val);
 	}
 
@@ -221,8 +241,10 @@ void Mover::quickVert() {
 void Mover::quickHor() {
 	QPoint pnt_start_left = getLeftPoint();
 	QPoint pnt_start_right = getRightPoint();
+
 	int new_xl = doMoveX(pnt_start_left.x(), pnt_start_left.y(), -1, true);
 	int new_xr = doMoveX(pnt_start_right.x(), pnt_start_right.y(), 1, false);
+
 	wid->move(new_xl + 1, pnt_start_left.y());
 	wid->resize(new_xr-new_xl - 1, wid->height());
 }
@@ -233,8 +255,8 @@ void Mover::quickMin() {
 	if (h == 3 && w > 3) w = 3;
 	else if (h > 3) h = 3;
 	else if (h == 3 && w == 3) {
-		w = 30;
-		h = 30;
+		w = 10;
+		h = 10;
 	}
 	wid->resize(w, h);
 }
@@ -246,10 +268,8 @@ void Mover::setBig() {
 
 void Mover::moveToCursor()
 {
-	setBig();
-	int w = wid->width() / 2;
-	int h = wid->height() / 2;
-	wid->move(wid->cursor().pos().x() - w, wid->cursor().pos().y() - h);
+    wid->resize(10, 10);
+	wid->move(wid->cursor().pos().x(), wid->cursor().pos().y());
 }
 
 void Mover::setSizeDlg(bool isVert)
