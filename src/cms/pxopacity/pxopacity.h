@@ -13,20 +13,20 @@ class PxOpacity: public PxDragger
 
 	private:
 		const int MY_SIZE = 300;
-		QSlider* slider;
-		QLabel* label;
+		QSlider *slider;
+		QLabel *label;
 		void posMe();
 		void gui();
 		void initSlider();
 
 	public:
-		explicit PxOpacity(QWidget* parent);
+		explicit PxOpacity(QWidget *parent);
 
 	public slots:
 		void changeValue(int val);
 
 	protected:
-		void callRelease();
+		void callRelease() override;
 };
 
 #endif // PXOPACITY_H

@@ -1,10 +1,10 @@
 #ifndef PXWINDOW_H
 #define PXWINDOW_H
 
+#include <QTimer>
 #include "../pxutils/pxdragger.h"
 
 class Mover;
-class QMouseEvent;
 class PxRules;
 class PxInfo;
 class PxOpacity;
@@ -17,18 +17,17 @@ class PxWindow: public PxDragger
 
 	private:
 		const double WIN_OPACITY = 0.99;
-		const QColor BG_DARK = QColor(0, 0, 0);
-		const QColor BG_LIGHT = QColor(255, 255, 255);
+		const QColor BG_DARK = QColor("#000000");
+		const QColor BG_LIGHT = QColor("#ffffff");
+        const int BIG_STEP = 50;
 
-		Mover* mv = nullptr;
-		PxRules* rules = nullptr;
-		PxInfo* info = nullptr;
-		PxOpacity* opac = nullptr;
-		PxSize* msize = nullptr;
-		PxColorInfo* colorinfo = nullptr;
-
-		void posMe();
-		void gui();
+        QTimer *timer_motion;
+		Mover *mv = nullptr;
+		PxRules *rules = nullptr;
+		PxInfo *info = nullptr;
+		PxOpacity *opac = nullptr;
+		PxSize *msize = nullptr;
+		PxColorInfo *colorinfo = nullptr;
 
 		void updMagnify();
 		void updColorInfo();
@@ -37,15 +36,18 @@ class PxWindow: public PxDragger
 		void delInfo();
 		void delOpacity();
 		void toggleLines();
+        void after_motion();
+
+    private slots:
+        void motion_finished();
 
 	public:
-		explicit PxWindow(QWidget* parent = nullptr);
+		explicit PxWindow(QWidget *parent = nullptr);
 
 	protected:
-		void callMove();
-		virtual void keyPressEvent(QKeyEvent* kev);
-		virtual void resizeEvent(QResizeEvent* re);
-		virtual void moveEvent(QMoveEvent*);
+		virtual void resizeEvent(QResizeEvent *ev) override;
+		virtual void moveEvent(QMoveEvent *ev) override;
+		virtual void keyPressEvent(QKeyEvent *ev) override;
 };
 
 #endif // PXWINDOW_H

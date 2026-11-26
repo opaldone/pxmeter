@@ -10,20 +10,18 @@ class PxInfo: public PxDragger
 {
 	private:
 		const int MY_SIZE = 300;
-		PxZoomic* scrLeftTop;
-		PxZoomic* scrRightTop;
-		PxZoomic* scrLeftBottom;
-		PxZoomic* scrRightBottom;
 
-		void posMe();
-		void gui();
+		PxZoomic *scrLeftTop;
+		PxZoomic *scrRightTop;
+		PxZoomic *scrLeftBottom;
+		PxZoomic *scrRightBottom;
 
 	public:
-		explicit PxInfo(QWidget* parent = nullptr);
+		explicit PxInfo(QWidget *parent = nullptr);
 		void updateMagnify(QPoint top_left, QPoint top_right, QPoint bottom_left, QPoint bottom_right);
 
 	protected:
-		void callRelease();
+		void callRelease() override;
 };
 
 #endif // PXINFO_H

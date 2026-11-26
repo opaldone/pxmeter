@@ -18,6 +18,7 @@ int main (int argc, char** argv) {
     dp.setColor(QPalette::HighlightedText, Qt::white);
     app.setPalette(dp);
 
-    new PxWindow();
+    PxWindow *pxwin = new PxWindow();
+    pxwin->show();
 	return app.exec();
 }

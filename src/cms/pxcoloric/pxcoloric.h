@@ -11,11 +11,11 @@ class PxColoric: public QLabel
 	Q_OBJECT
 
 	private:
-		void update_lbl(QPixmap* pix);
+		void update_lbl(QPixmap *pix);
 
 	public:
-		explicit PxColoric(QWidget* parent = nullptr);
-		void show_px(QPoint pnt, QScreen* screen);
+		explicit PxColoric(QWidget *parent = nullptr);
+		void show_px(QPoint pnt, QScreen *screen);
 };
 
 #endif // PXCOLORIC_H

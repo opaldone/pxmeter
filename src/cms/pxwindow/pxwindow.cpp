@@ -1,7 +1,5 @@
 ﻿#include <QApplication>
 #include <QScreen>
-#include <QMouseEvent>
-#include <qnamespace.h>
 #include "pxwindow.h"
 #include "../mover/mover.h"
 #include "../pxrules/pxrules.h"
@@ -10,18 +8,19 @@
 #include "../pxsize/pxsize.h"
 #include "../pxcolorinfo/pxcolorinfo.h"
 
-PxWindow::PxWindow(QWidget* parent): PxDragger(parent)
+PxWindow::PxWindow(QWidget *parent): PxDragger(parent)
 {
-	posMe();
-}
-
-void PxWindow::posMe()
-{
-    QScreen *scre = screen();
-    QRect rec = scre->geometry();
-
+	rules = new PxRules(this, WIN_OPACITY);
+	msize = new PxSize(this);
 	mv = new Mover(this);
 
+    timer_motion = new QTimer(this);
+    timer_motion->setSingleShot(true);
+    timer_motion->setInterval(100);
+    connect(timer_motion, &QTimer::timeout, this, &PxWindow::motion_finished);
+
+    QScreen *scre = screen();
+    QRect rec = scre->geometry();
 	QPalette pal = palette();
 	pal.setColor(backgroundRole(), BG_DARK);
 	setPalette(pal);
@@ -30,154 +29,6 @@ void PxWindow::posMe()
 
 	setGeometry(rec.width()/2, rec.height()/2, 50, 50);
 	setCursor(Qt::ClosedHandCursor);
-
-    gui();
-	show();
-}
-
-void PxWindow::gui()
-{
-	rules = new PxRules(WIN_OPACITY);
-	msize = new PxSize(this);
-}
-
-void PxWindow::keyPressEvent(QKeyEvent* kev)
-{
-	switch (kev->key()) {
-		case Qt::Key_H:
-            if (kev->modifiers() == (Qt::AltModifier | Qt::ShiftModifier)) {
-                mv->uResizeRight(50);
-            } else if (kev->modifiers() == Qt::ControlModifier) {
-                mv->findLeft();
-            } else if (kev->modifiers() == Qt::ShiftModifier) {
-                mv->uResizeRight(1);
-            } else if (kev->modifiers() == Qt::AltModifier) {
-                mv->moveLeft(50);
-            } else {
-                mv->moveLeft();
-            }
-			break;
-		case Qt::Key_L:
-            if (kev->modifiers() == (Qt::AltModifier | Qt::ShiftModifier)) {
-                mv->resizeRight(50);
-            } else if (kev->modifiers() == Qt::ControlModifier) {
-                mv->stretchRight();
-            } else if (kev->modifiers() == Qt::ShiftModifier) {
-                mv->resizeRight(1);
-            } else if (kev->modifiers() == Qt::AltModifier) {
-                mv->moveRight(50);
-            } else {
-                mv->moveRight();
-            }
-            break;
-		case Qt::Key_K:
-            if (kev->modifiers() == (Qt::AltModifier | Qt::ShiftModifier)) {
-                mv->uResizeDown(50);
-            } else if (kev->modifiers() == Qt::ControlModifier) {
-                mv->findUp();
-            } else if (kev->modifiers() == Qt::ShiftModifier) {
-                mv->uResizeDown(1);
-            } else if (kev->modifiers() == Qt::AltModifier) {
-                mv->moveUp(50);
-            } else {
-                mv->moveUp(1);
-            }
-			break;
-		case Qt::Key_J:
-            if (kev->modifiers() == (Qt::AltModifier | Qt::ShiftModifier)) {
-                mv->resizeDown(50);
-            } else if (kev->modifiers() == Qt::ControlModifier) {
-                mv->stretchDown();
-            } else if (kev->modifiers() == Qt::ShiftModifier) {
-                mv->resizeDown(1);
-            } else if (kev->modifiers() == Qt::AltModifier) {
-                mv->moveDown(50);
-            } else {
-                mv->moveDown();
-            }
-            break;
-        case Qt::Key_V:
-            mv->quickVert();
-            break;
-        case Qt::Key_G:
-            mv->quickHor();
-            break;
-		case Qt::Key_X:
-			QApplication::exit();
-			break;
-        case Qt::Key_Q:
-            if (kev->modifiers() == Qt::AltModifier) {
-                delColorInfo();
-            } else {
-                if (!colorinfo) {
-                    colorinfo = new PxColorInfo(this);
-                }
-                updColorInfo();
-                activateWindow();
-            }
-			break;
-		case Qt::Key_W:
-            if (kev->modifiers() == Qt::AltModifier) {
-                delInfo();
-            } else {
-                if (!info) {
-                    info = new PxInfo(this);
-                }
-                updMagnify();
-                activateWindow();
-            }
-			break;
-		case Qt::Key_E:
-			if (opac) {
-                delOpacity();
-			} else {
-				opac = new PxOpacity(this);
-                activateWindow();
-			}
-			break;
-		case Qt::Key_R:
-            mv->setSizeDlg(false);
-			break;
-		case Qt::Key_T:
-            mv->setSizeDlg(true);
-			break;
-		case Qt::Key_C:
-			recolor();
-			break;
-		case Qt::Key_N:
-			mv->quickMin();
-			break;
-		case Qt::Key_B:
-			mv->setBig();
-			break;
-		case Qt::Key_F:
-			mv->moveToCursor();
-			break;
-		case Qt::Key_D:
-			if (kev->modifiers() & Qt::ControlModifier) {
-				qDebug() << "debug image";
-				mv->debugImg();
-			}
-			break;
-		case Qt::Key_M:
-			toggleLines();
-			break;
-		default:
-			break;
-	}
-}
-
-void PxWindow::recolor() {
-	QPalette pal = palette();
-	QColor cb = pal.color(backgroundRole());
-
-	if (cb == BG_DARK) {
-        pal.setColor(backgroundRole(), BG_LIGHT);
-    } else {
-        pal.setColor(backgroundRole(), BG_DARK);
-    }
-
-	setPalette(pal);
 }
 
 void PxWindow::delColorInfo()
@@ -199,6 +50,7 @@ void PxWindow::delInfo()
 void PxWindow::delOpacity()
 {
     if (!opac) return;
+
     delete opac;
     opac = nullptr;
 }
@@ -206,6 +58,7 @@ void PxWindow::delOpacity()
 void PxWindow::updMagnify()
 {
     if (!info) return;
+
     info->updateMagnify(
             mv->getLeftPoint(),
             mv->getRightPoint(),
@@ -217,36 +70,180 @@ void PxWindow::updMagnify()
 void PxWindow::updColorInfo()
 {
     if (!colorinfo) return;
+
     QPoint po = mv->getLeftPoint();
     colorinfo->updateColorInfo(po);
 }
 
+void PxWindow::motion_finished()
+{
+	rules->change_position();
+    updMagnify();
+    updColorInfo();
+}
+
+void PxWindow::recolor() {
+	QPalette pal = palette();
+	QColor cb = pal.color(backgroundRole());
+
+	if (cb == BG_DARK) {
+        pal.setColor(backgroundRole(), BG_LIGHT);
+    } else {
+        pal.setColor(backgroundRole(), BG_DARK);
+    }
+
+	setPalette(pal);
+
+    timer_motion->start();
+}
+
 void PxWindow::toggleLines()
 {
-    QRect r = geometry();
-	rules->toggle_lines(&r);
+	rules->toggle_lines();
+    timer_motion->start();
 }
 
-void PxWindow::callMove()
+void PxWindow::resizeEvent(QResizeEvent *ev)
 {
-	QRect r = geometry();
-	rules->move(&r);
-}
+    PxDragger::resizeEvent(ev);
 
-void PxWindow::resizeEvent(QResizeEvent* re)
-{
 	int w_info = width();
 	int bas = 0;
-	bas = re->oldSize().width() != re->size().width() ? w_info : height();
+	bas = ev->oldSize().width() != ev->size().width() ? w_info : height();
 
 	if (msize->isVisible()) {
 		msize->setInfoSize(w_info, height(), bas);
 	}
 
-	callMove();
+    timer_motion->start();
 }
 
-void PxWindow::moveEvent(QMoveEvent*)
+void PxWindow::moveEvent(QMoveEvent *ev)
 {
-	callMove();
+    PxDragger::moveEvent(ev);
+
+    timer_motion->start();
+}
+
+void PxWindow::keyPressEvent(QKeyEvent *ev)
+{
+    PxDragger::keyPressEvent(ev);
+
+	switch (ev->key()) {
+		case Qt::Key_H:
+            if (ev->modifiers() == (Qt::AltModifier | Qt::ShiftModifier)) {
+                mv->resizeHor(-1 * BIG_STEP);
+            } else if (ev->modifiers() == Qt::ControlModifier) {
+                mv->findLeft();
+            } else if (ev->modifiers() == Qt::ShiftModifier) {
+                mv->resizeHor(-1);
+            } else if (ev->modifiers() == Qt::AltModifier) {
+                mv->moveHor(-1 * BIG_STEP);
+            } else {
+                mv->moveHor(-1);
+            }
+			break;
+		case Qt::Key_L:
+            if (ev->modifiers() == (Qt::AltModifier | Qt::ShiftModifier)) {
+                mv->resizeHor(BIG_STEP);
+            } else if (ev->modifiers() == Qt::ControlModifier) {
+                mv->stretchRight();
+            } else if (ev->modifiers() == Qt::ShiftModifier) {
+                mv->resizeHor(1);
+            } else if (ev->modifiers() == Qt::AltModifier) {
+                mv->moveHor(BIG_STEP);
+            } else {
+                mv->moveHor(1);
+            }
+            break;
+		case Qt::Key_K:
+            if (ev->modifiers() == (Qt::AltModifier | Qt::ShiftModifier)) {
+                mv->resizeVer(-1 * BIG_STEP);
+            } else if (ev->modifiers() == Qt::ControlModifier) {
+                mv->findUp();
+            } else if (ev->modifiers() == Qt::ShiftModifier) {
+                mv->resizeVer(-1);
+            } else if (ev->modifiers() == Qt::AltModifier) {
+                mv->moveVer(-1 * BIG_STEP);
+            } else {
+                mv->moveVer(-1);
+            }
+			break;
+		case Qt::Key_J:
+            if (ev->modifiers() == (Qt::AltModifier | Qt::ShiftModifier)) {
+                mv->resizeVer(BIG_STEP);
+            } else if (ev->modifiers() == Qt::ControlModifier) {
+                mv->stretchDown();
+            } else if (ev->modifiers() == Qt::ShiftModifier) {
+                mv->resizeVer(1);
+            } else if (ev->modifiers() == Qt::AltModifier) {
+                mv->moveVer(BIG_STEP);
+            } else {
+                mv->moveVer(1);
+            }
+            break;
+        case Qt::Key_V:
+            mv->quickVert();
+            break;
+        case Qt::Key_G:
+            mv->quickHor();
+            break;
+		case Qt::Key_X:
+			QApplication::exit();
+			break;
+        case Qt::Key_Q:
+            if (colorinfo) {
+                delColorInfo();
+            } else {
+                colorinfo = new PxColorInfo(this);
+                activateWindow();
+            }
+			break;
+		case Qt::Key_W:
+            if (info) {
+                delInfo();
+            } else {
+                info = new PxInfo(this);
+                activateWindow();
+            }
+			break;
+		case Qt::Key_E:
+			if (opac) {
+                delOpacity();
+			} else {
+				opac = new PxOpacity(this);
+                activateWindow();
+			}
+			break;
+		case Qt::Key_R:
+            mv->sizeDlg(false);
+			break;
+		case Qt::Key_T:
+            mv->sizeDlg(true);
+			break;
+		case Qt::Key_C:
+			recolor();
+			break;
+		case Qt::Key_S:
+			mv->toggleSmallSize();
+			break;
+		case Qt::Key_D:
+			mv->resetSize();
+			break;
+		case Qt::Key_F:
+			mv->moveToCursor();
+			break;
+		case Qt::Key_M:
+			toggleLines();
+            activateWindow();
+			break;
+		case Qt::Key_I:
+			if (ev->modifiers() == Qt::AltModifier) {
+				qDebug() << "debug image";
+				mv->debugImg();
+			}
+			break;
+		default:
+			break;
+	}
 }

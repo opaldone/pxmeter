@@ -12,11 +12,11 @@ class Mover
 	private:
 		const int MIN_SIZE = 1;
 
-		QWidget* wid;
+		QWidget *wid;
 		QImage img_desk;
 
 	public:
-		explicit Mover(QWidget* widget);
+		explicit Mover(QWidget *widget);
 		void doImg();
 		QRgb getPx(int x_in, int y_in);
 
@@ -29,17 +29,11 @@ class Mover
 		QPoint getRightPoint();
 		QPoint getRBottomPoint();
 
-		void moveUp(int st = 1);
-		void moveDown(int st = 1);
-		void moveLeft(int st = 1);
-		void moveRight(int st = 1);
+		void moveHor(int st);
+		void moveVer(int st);
 
-		void resizeRight(int st = 1);
-		void uResizeRight(int st = 1);
-		void resizeUp();
-		void uResizeUp();
-		void resizeDown(int st = 1);
-		void uResizeDown(int st = 1);
+		void resizeHor(int st);
+		void resizeVer(int st);
 
 		void findUp();
 		void findLeft();
@@ -49,12 +43,12 @@ class Mover
 
 		void quickVert();
 		void quickHor();
-		void quickMin();
 
-		void setBig();
 		void moveToCursor();
+		void toggleSmallSize();
+		void resetSize();
 
-		void setSizeDlg(bool isVert);
+		void sizeDlg(bool isVert);
 
 		void debugImg();
 };

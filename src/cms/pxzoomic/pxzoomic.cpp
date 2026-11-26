@@ -1,11 +1,12 @@
 #include "pxzoomic.h"
 #include <QPainter>
-#include <QApplication>
 #include <QString>
 
-PxZoomic::PxZoomic(QWidget *parent) : QLabel(parent) {}
+PxZoomic::PxZoomic(QWidget *parent) : QWidget(parent) {}
 
-void PxZoomic::paintEvent(QPaintEvent *) {
+void PxZoomic::paintEvent(QPaintEvent *ev) {
+    QWidget::paintEvent(ev);
+
 	QPainter p(this);
 	p.setRenderHint(QPainter::Antialiasing, false);
 	p.scale(3, 3);
