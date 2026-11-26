@@ -1,7 +1,6 @@
-#include <QMouseEvent>
 #include "pxdragger.h"
 
-PxDragger::PxDragger(QWidget* parent):
+PxDragger::PxDragger(QWidget *parent):
 	QWidget(
 		parent,
 		Qt::FramelessWindowHint | Qt::Window |
@@ -13,26 +12,32 @@ PxDragger::~PxDragger() {}
 
 void PxDragger::callRelease() {}
 
-void PxDragger::mousePressEvent(QMouseEvent* event)
+void PxDragger::mousePressEvent(QMouseEvent *ev)
 {
-	if (event->button() != Qt::LeftButton) return;
+    QWidget::mousePressEvent(ev);
 
-    const QPointF pos = event->position();
+	if (ev->button() != Qt::LeftButton) return;
+
+    const QPointF pos = ev->position();
     mclick_x = pos.x();
     mclick_y = pos.y();
 }
 
-void PxDragger::mouseMoveEvent(QMouseEvent* event)
+void PxDragger::mouseMoveEvent(QMouseEvent *ev)
 {
-	if (mclick_x > 0 && (event->buttons() & Qt::LeftButton)) {
-        const QPointF pos = event->globalPosition();
+    QWidget::mouseMoveEvent(ev);
+
+	if (mclick_x > 0 && (ev->buttons() == Qt::LeftButton)) {
+        const QPointF pos = ev->globalPosition();
         move(pos.x() - mclick_x, pos.y() - mclick_y);
 		return;
 	}
 }
 
-void PxDragger::mouseReleaseEvent(QMouseEvent*)
+void PxDragger::mouseReleaseEvent(QMouseEvent *ev)
 {
+    QWidget::mouseReleaseEvent(ev);
+
 	mclick_x = -1;
 	mclick_y = -1;
 	callRelease();

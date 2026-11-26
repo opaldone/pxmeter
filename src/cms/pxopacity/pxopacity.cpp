@@ -3,7 +3,7 @@
 #include <QHBoxLayout>
 #include "pxopacity.h"
 
-PxOpacity::PxOpacity(QWidget* parent): PxDragger(parent)
+PxOpacity::PxOpacity(QWidget *parent): PxDragger(parent)
 {
 	posMe();
 }
@@ -33,7 +33,7 @@ void PxOpacity::gui()
 		SLOT(changeValue(int))
 	);
 
-	QHBoxLayout* lay = new QHBoxLayout();
+	QHBoxLayout *lay = new QHBoxLayout();
 	lay->addWidget(slider);
 	lay->addWidget(label);
 	setLayout(lay);

@@ -1,80 +1,66 @@
 #include "pxrules.h"
 #include "../pxrule/pxrule.h"
 
-PxRules::PxRules(double opa_in)
+PxRules::PxRules(QWidget *windo_in, double opa_in)
 {
+    windo = windo_in;
     opa = opa_in;
 }
 
 bool PxRules::isvis()
 {
     return !(
-        ln_top == nullptr &&
-        ln_left == nullptr &&
-        ln_bottom == nullptr &&
-        ln_right == nullptr
+        ln_ver == nullptr &&
+        ln_hor == nullptr
     );
 }
 
-void PxRules::move(QRect* gm)
+void PxRules::change_position()
 {
 	if (!isvis()) return;
 
-	int gx = gm->x();
-	int gy = gm->y();
+    QRect gm = windo->geometry();
 
-	ln_top->move(ln_top->x(), gy);
-	ln_left->move(gx, ln_left->y());
+	int gx = gm.x();
+	int gy = gm.y();
 
-	ln_bottom->move(ln_bottom->x(), gy + gm->height() - 1);
-	ln_right->move(gx + gm->width() - 1, ln_right->y());
+	ln_ver->move(gx, ln_ver->y());
+    ln_hor->move(ln_hor->x(), gy);
 }
 
 void PxRules::resa_lines()
 {
-    ln_top->resa();
-    ln_left->resa();
-    ln_bottom->resa();
-    ln_right->resa();
+    ln_ver->resa();
+    ln_hor->resa();
 
-	ln_top->show();
-	ln_left->show();
-	ln_bottom->show();
-	ln_right->show();
+	ln_ver->show();
+	ln_hor->show();
 }
 
-void PxRules::add_lines(QRect* gm)
+void PxRules::add_lines()
 {
-	ln_top = new PxRule(false, opa);
-	ln_left = new PxRule(true, opa);
-	ln_bottom = new PxRule(false, opa);
-	ln_right = new PxRule(true, opa);
+	ln_ver = new PxRule(true, opa);
+	ln_hor = new PxRule(false, opa);
 
     resa_lines();
-    move(gm);
+    change_position();
 }
 
 void PxRules::remove_lines()
 {
-	delete ln_top;
-    ln_top = nullptr;
+	delete ln_ver;
+    ln_ver = nullptr;
 
-	delete ln_left;
-    ln_left = nullptr;
-
-	delete ln_bottom;
-    ln_bottom = nullptr;
-
-	delete ln_right;
-    ln_right = nullptr;
+	delete ln_hor;
+    ln_hor = nullptr;
 }
 
-void PxRules::toggle_lines(QRect* gm)
+void PxRules::toggle_lines()
 {
     if (isvis()) {
         remove_lines();
         return;
     }
 
-    add_lines(gm);
+    add_lines();
 }

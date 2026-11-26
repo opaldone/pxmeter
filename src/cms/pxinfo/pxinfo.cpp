@@ -1,5 +1,3 @@
-#include <QApplication>
-#include <QGuiApplication>
 #include <QScreen>
 #include <QGridLayout>
 #include "pxinfo.h"
@@ -7,25 +5,16 @@
 
 PxInfo::PxInfo(QWidget *parent): PxDragger(parent)
 {
-	posMe();
-}
-
-void PxInfo::posMe()
-{
     QRect rec = screen()->geometry();
 
 	setGeometry((rec.width()/2 - 2*MY_SIZE), (MY_SIZE/2), MY_SIZE, MY_SIZE);
 	setCursor(Qt::ClosedHandCursor);
-	gui();
-	show();
-}
 
-void PxInfo::gui() {
 	scrLeftTop = new PxZoomic(this);
 	scrRightTop = new PxZoomic(this);
 	scrLeftBottom = new PxZoomic(this);
 	scrRightBottom = new PxZoomic(this);
-	QGridLayout* grid = new QGridLayout();
+	QGridLayout *grid = new QGridLayout();
 	grid->addWidget(scrLeftTop, 0, 0);
 	grid->addWidget(scrRightTop, 0, 1);
 	grid->addWidget(scrLeftBottom, 1, 0);
@@ -33,10 +22,12 @@ void PxInfo::gui() {
 	grid->setSpacing(1);
     grid->setContentsMargins(1, 1, 1, 1);
 	setLayout(grid);
+
+	show();
 }
 
 void PxInfo::updateMagnify(QPoint top_left, QPoint top_right, QPoint bottom_left, QPoint bottom_right) {
-    QScreen *scre = QGuiApplication::primaryScreen();
+    QScreen *scre = parentWidget()->screen();
 
 	scrLeftTop->show_desk(top_left, 0.11, 0.1, scre);
 	scrRightTop->show_desk(top_right, 0.2, 0.1, scre);

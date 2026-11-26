@@ -2,7 +2,7 @@
 #include <QApplication>
 #include "pxcoloric.h"
 
-PxColoric::PxColoric(QWidget* parent): QLabel(parent)
+PxColoric::PxColoric(QWidget *parent): QLabel(parent)
 {
 	setCursor(Qt::PointingHandCursor);
 	setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
@@ -14,7 +14,7 @@ PxColoric::PxColoric(QWidget* parent): QLabel(parent)
 	setAutoFillBackground(true);
 }
 
-void PxColoric::update_lbl(QPixmap* pix) {
+void PxColoric::update_lbl(QPixmap *pix) {
 	QImage img = pix->toImage();
 	QRgb px = img.pixel(0, 0);
 	img.invertPixels();
@@ -26,7 +26,7 @@ void PxColoric::update_lbl(QPixmap* pix) {
 	setText(QColor(px).name());
 }
 
-void PxColoric::show_px(QPoint pnt, QScreen* scre) {
+void PxColoric::show_px(QPoint pnt, QScreen *scre) {
     QRect geo = scre->geometry();
 
     int px = pnt.x() - geo.x();

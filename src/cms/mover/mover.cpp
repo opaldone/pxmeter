@@ -1,19 +1,16 @@
 #include <QWidget>
 #include <QScreen>
 #include <QInputDialog>
-#include <qcoreapplication.h>
-#include <qguiapplication.h>
-#include <qminmax.h>
 #include "mover.h"
 
-Mover::Mover(QWidget* widget)
+Mover::Mover(QWidget *widget)
 {
 	wid = widget;
 }
 
 void Mover::doImg()
 {
-    QScreen *scre = QGuiApplication::primaryScreen();
+    QScreen *scre = wid->screen();
 
 	if (scre) {
 		QPixmap pix = scre->grabWindow(0);
@@ -136,57 +133,25 @@ QPoint Mover::getRBottomPoint()
     return QPoint((px + w - 1), py + h);
 }
 
-void Mover::moveUp(int st)
-{
-	wid->move(wid->x(), wid->y() - st);
+void Mover::moveHor(int st) {
+	wid->move(wid->x() + st, wid->y());
 }
 
-void Mover::moveDown(int st)
+void Mover::moveVer(int st)
 {
 	wid->move(wid->x(), wid->y() + st);
 }
 
-void Mover::moveLeft(int st) {
-	wid->move(wid->x() - st, wid->y());
-}
-
-void Mover::moveRight(int st)
+void Mover::resizeHor(int st)
 {
-	wid->move(wid->x() + st, wid->y());
-}
-
-void Mover::resizeRight(int st)
-{
-	wid->resize(wid->width() + st, wid->height());
-}
-
-void Mover::uResizeRight(int st)
-{
-	int neww = wid->width() - st;
+	int neww = wid->width() + st;
 	if (neww < MIN_SIZE) neww = MIN_SIZE;
 	wid->resize(neww, wid->height());
 }
 
-void Mover::resizeUp()
+void Mover::resizeVer(int st)
 {
-	moveUp();
-	wid->resize(wid->width(), wid->height() + 1);
-}
-
-void Mover::uResizeUp()
-{
-	moveDown();
-	wid->resize(wid->width(), wid->height() - 1);
-}
-
-void Mover::resizeDown(int st)
-{
-	wid->resize(wid->width(), wid->height() + st);
-}
-
-void Mover::uResizeDown(int st)
-{
-	int newh = wid->height() - st;
+	int newh = wid->height() + st;
 	if (newh < MIN_SIZE) newh = MIN_SIZE;
 	wid->resize(wid->width(), newh);
 }
@@ -249,7 +214,13 @@ void Mover::quickHor() {
 	wid->resize(new_xr-new_xl - 1, wid->height());
 }
 
-void Mover::quickMin() {
+void Mover::moveToCursor()
+{
+    wid->resize(10, 10);
+	wid->move(wid->cursor().pos().x(), wid->cursor().pos().y());
+}
+
+void Mover::toggleSmallSize() {
 	int w = wid->width();
 	int h = wid->height();
 	if (h == 3 && w > 3) w = 3;
@@ -261,30 +232,28 @@ void Mover::quickMin() {
 	wid->resize(w, h);
 }
 
-void Mover::setBig() {
+void Mover::resetSize() {
 	wid->resize(50, 50);
-	wid->activateWindow();
 }
 
-void Mover::moveToCursor()
+void Mover::sizeDlg(bool isVert)
 {
-    wid->resize(10, 10);
-	wid->move(wid->cursor().pos().x(), wid->cursor().pos().y());
-}
+	bool ok = false;
+    QString *title = nullptr;
+    int val = 0;
 
-void Mover::setSizeDlg(bool isVert)
-{
-	bool ok;
-	QString* title = new QString("New Width");
-	int val = wid->width();
 	if (isVert) {
 		title = new QString("New Height");
 		val = wid->height();
-	}
+	} else {
+        title = new QString("New Width");
+        val = wid->width();
+    }
 
 	int i = QInputDialog::getInt(wid, *title,
 		"", val, 3, 3000, 10, &ok, Qt::WindowStaysOnTopHint
 	);
+
 	if (!ok) return;
 
 	if (isVert) {

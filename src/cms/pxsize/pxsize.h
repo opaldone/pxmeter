@@ -1,10 +1,8 @@
 #ifndef PXSIZE_H
 #define PXSIZE_H
 
+#include <QLabel>
 #include "../pxutils/pxdragger.h"
-
-class QMouseEvent;
-class QLabel;
 
 class PxSize: public PxDragger
 {
@@ -12,17 +10,14 @@ class PxSize: public PxDragger
 
 	private:
 		const int MY_SIZE = 0;
-		QLabel* lbl;
-
-		void posMe();
-		void gui();
+		QLabel *lbl;
 
 	public:
-		explicit PxSize(QWidget* parent = nullptr);
+		explicit PxSize(QWidget *parent = nullptr);
 		void setInfoSize(int w_in, int h_in, int bas_in);
 
 	protected:
-		void callRelease();
+		void callRelease() override;
 };
 
 #endif // PXSIZE_H

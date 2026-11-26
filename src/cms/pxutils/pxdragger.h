@@ -1,9 +1,8 @@
 #ifndef PXDRAGGER_H
 #define PXDRAGGER_H
 
+#include <QMouseEvent>
 #include <QWidget>
-
-class QMouseEvent;
 
 class PxDragger: public QWidget
 {
@@ -12,14 +11,14 @@ class PxDragger: public QWidget
 		int mclick_y = -1;
 
 	public:
-		explicit PxDragger(QWidget* parent = nullptr);
+		explicit PxDragger(QWidget *parent = nullptr);
 		virtual ~PxDragger() = 0;
 
 	protected:
 		virtual void callRelease();
-		virtual void mousePressEvent(QMouseEvent* event);
-		virtual void mouseMoveEvent(QMouseEvent* event);
-		virtual void mouseReleaseEvent(QMouseEvent*);
+		virtual void mousePressEvent(QMouseEvent *ev) override;
+		virtual void mouseMoveEvent(QMouseEvent *ev) override;
+		virtual void mouseReleaseEvent(QMouseEvent *ev) override;
 };
 
 #endif // PXDRAGGER_H

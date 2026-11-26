@@ -11,16 +11,14 @@ class PxColorInfo: public PxDragger
 		Q_OBJECT
 
 	private:
-		PxColoric* scrLeftTop;
-		void posMe();
-		void gui();
+		PxColoric *scrLeftTop;
 
 	public:
 		explicit PxColorInfo(QWidget *parent = nullptr);
 		void updateColorInfo(QPoint top_left);
 
 	protected:
-		void callRelease();
+		void callRelease() override;
 
 };
 

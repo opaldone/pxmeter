@@ -1,12 +1,11 @@
 #ifndef PXZOOMIC_H
 #define PXZOOMIC_H
 
-#include <QLabel>
+#include <QWidget>
 #include <QPixmap>
 #include <QScreen>
 
-
-class PxZoomic: public QLabel
+class PxZoomic: public QWidget
 {
 	Q_OBJECT
 
@@ -14,11 +13,11 @@ class PxZoomic: public QLabel
 		QPixmap pix;
 
 	public:
-		explicit PxZoomic(QWidget* parent = nullptr);
-		void show_desk(QPoint pnt, qreal x_off, qreal y_off, QScreen* screen);
+		explicit PxZoomic(QWidget *parent = nullptr);
+		void show_desk(QPoint pnt, qreal x_off, qreal y_off, QScreen *screen);
 
 	protected:
-		virtual void paintEvent(QPaintEvent* event);
+		virtual void paintEvent(QPaintEvent *ev) override;
 };
 
 #endif // PXZOOMIC_H

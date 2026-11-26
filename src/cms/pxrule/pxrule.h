@@ -9,7 +9,7 @@ class PxRule: public QWidget
 
 	private:
         bool is_vert;
-		const QColor BG_LINE = QColor("#2C5DE5");
+		const QColor BG_LINE = QColor("#5985ff");
 
 	public:
 		explicit PxRule(bool isVert, double opacity);
