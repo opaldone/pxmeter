@@ -17,7 +17,7 @@ PxWindow::PxWindow(QWidget *parent): PxDragger(parent)
     timer_motion = new QTimer(this);
     timer_motion->setSingleShot(true);
     timer_motion->setInterval(100);
-    connect(timer_motion, &QTimer::timeout, this, &PxWindow::motion_finished);
+    connect(timer_motion, &QTimer::timeout, this, &PxWindow::timer_motion_finished);
 
     QScreen *scre = screen();
     QRect rec = scre->geometry();
@@ -75,8 +75,36 @@ void PxWindow::updColorInfo()
     colorinfo->updateColorInfo(po);
 }
 
-void PxWindow::motion_finished()
+void PxWindow::check_pos()
 {
+    const QPoint po = pos();
+    const QRect dr_sc_geo = screen()->geometry();
+
+    int new_x = po.x();
+    int new_y = po.y();
+    const int dr_wi = width();
+    const int dr_he = height();
+    const int sw = dr_sc_geo.width();
+    const int sh = dr_sc_geo.height();
+
+    bool need_mov = (new_x < 0) ||
+        ((new_x + dr_wi) > sw) ||
+        (new_y < 0) ||
+        ((new_y + dr_he) > sh);
+
+    if (!need_mov) return;
+
+    if (new_x < 0) new_x = 0;
+    if ((new_x + dr_wi) > sw) new_x = sw - dr_wi;
+    if (new_y < 0) new_y = 0;
+    if ((new_y + dr_he) > sh) new_y = sh - dr_he;
+
+    move(new_x, new_y);
+}
+
+void PxWindow::timer_motion_finished()
+{
+    check_pos();
 	rules->change_position();
     updMagnify();
     updColorInfo();
@@ -225,10 +253,10 @@ void PxWindow::keyPressEvent(QKeyEvent *ev)
 			recolor();
 			break;
 		case Qt::Key_S:
-			mv->toggleSmallSize();
+            mv->resetSize();
 			break;
 		case Qt::Key_D:
-			mv->resetSize();
+            mv->toggleSmallSize();
 			break;
 		case Qt::Key_F:
 			mv->moveToCursor();

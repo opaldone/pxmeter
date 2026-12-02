@@ -134,12 +134,14 @@ QPoint Mover::getRBottomPoint()
 }
 
 void Mover::moveHor(int st) {
-	wid->move(wid->x() + st, wid->y());
+    int new_x = wid->x() + st;
+	wid->move(new_x, wid->y());
 }
 
 void Mover::moveVer(int st)
 {
-	wid->move(wid->x(), wid->y() + st);
+    int new_y = wid->y() + st;
+	wid->move(wid->x(), new_y);
 }
 
 void Mover::resizeHor(int st)
@@ -223,13 +225,20 @@ void Mover::moveToCursor()
 void Mover::toggleSmallSize() {
 	int w = wid->width();
 	int h = wid->height();
-	if (h == 3 && w > 3) w = 3;
-	else if (h > 3) h = 3;
-	else if (h == 3 && w == 3) {
-		w = 10;
-		h = 10;
-	}
-	wid->resize(w, h);
+	if (h == 10 && w == 10) {
+        w = 3;
+        h = 3;
+        wid->resize(w, h);
+        return;
+    }
+    if (h == 3 && w == 3) {
+        w = 1;
+        h = 1;
+        wid->resize(w, h);
+        return;
+    }
+
+	wid->resize(10, 10);
 }
 
 void Mover::resetSize() {
