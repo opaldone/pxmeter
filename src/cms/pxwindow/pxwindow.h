@@ -36,10 +36,10 @@ class PxWindow: public PxDragger
 		void delInfo();
 		void delOpacity();
 		void toggleLines();
-        void after_motion();
+        void check_pos();
 
     private slots:
-        void motion_finished();
+        void timer_motion_finished();
 
 	public:
 		explicit PxWindow(QWidget *parent = nullptr);

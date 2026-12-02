@@ -6,19 +6,23 @@ PxSize::PxSize(QWidget *parent): PxDragger(parent)
 {
     QRect rec = screen()->geometry();
 
-    setGeometry((rec.width()/2 - 35), 20, 50, 50);
+    setGeometry((rec.width()/2 - 500), 20, 50, 50);
 	setCursor(Qt::ClosedHandCursor);
 
-	QPalette pal = palette();
+	QPalette pal;
 	pal.setColor(foregroundRole(), QColor("#ffffff"));
-	pal.setColor(backgroundRole(), QColor("#575757"));
+	pal.setColor(backgroundRole(), QColor("#2255ff"));
 	setPalette(pal);
 
 	lbl = new QLabel("1111", this);
 	lbl->setAlignment(Qt::AlignCenter);
-	QFont ff = lbl->font();
+
+    QFont ff;
+    ff.setFamilies({"Roboto Mono", "Consolas"});
+    ff.setStyleHint(QFont::Monospace);
 	ff.setPointSize(10);
 	lbl->setFont(ff);
+
 	QBoxLayout *box = new QBoxLayout(QBoxLayout::LeftToRight);
 	box->addWidget(lbl);
 	setLayout(box);

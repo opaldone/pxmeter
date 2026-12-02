@@ -18,7 +18,11 @@ if [[ ! $par ]]; then
 fi
 
 if [[ $par == "b" ]]; then
-    $CM --build "./mk" -j
+    if ! "$CM" --build "./mk" -j; then
+        echo
+        exit 1
+    fi
+
     exit 0
 fi
 
@@ -26,7 +30,13 @@ if [[ $par == "prep" ]]; then
     $CM \
     -DCMAKE_PREFIX_PATH="$CML" \
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-    -S "./src" -B "./mk"
+    -S "./src" \
+    -B "./mk"
     exit 0
 fi
 
+if [[ $par == "cl" ]]; then
+    rm -rf "./mk"
+    rm -rf "./bin"
+    exit 0
+fi

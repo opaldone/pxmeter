@@ -5,7 +5,8 @@
 
 PxColorInfo::PxColorInfo(QWidget *parent): PxDragger(parent)
 {
-	setGeometry(0, 0, 150, 50);
+    QRect rec = screen()->geometry();
+    setGeometry((rec.width()/2 - 2*300), 500, 150, 50);
 	setCursor(Qt::ClosedHandCursor);
 	scrLeftTop = new PxColoric(this);
     QBoxLayout *box = new QBoxLayout(QBoxLayout::LeftToRight);
