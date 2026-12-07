@@ -7,7 +7,13 @@ PxColoric::PxColoric(QWidget *parent): QLabel(parent)
 	setCursor(Qt::PointingHandCursor);
 	setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
 	setText("#ffffff");
-	setAlignment(Qt::AlignCenter);
+    setAlignment(Qt::AlignCenter);
+    QFont ff;
+    ff.setFamilies({"Roboto Mono", "Consolas"});
+    ff.setStyleHint(QFont::Monospace);
+	ff.setPointSize(12);
+	setFont(ff);
+
 	QPalette pal;
 	pal.setColor(QPalette::Window, QColor(255, 255, 255));
 	setPalette(pal);

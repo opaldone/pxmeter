@@ -20,7 +20,7 @@ PxSize::PxSize(QWidget *parent): PxDragger(parent)
     QFont ff;
     ff.setFamilies({"Roboto Mono", "Consolas"});
     ff.setStyleHint(QFont::Monospace);
-	ff.setPointSize(10);
+	ff.setPointSize(12);
 	lbl->setFont(ff);
 
 	QBoxLayout *box = new QBoxLayout(QBoxLayout::LeftToRight);
