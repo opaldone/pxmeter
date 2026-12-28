@@ -201,8 +201,7 @@ void Mover::quickVert() {
 	int new_yt = doMoveY(pnt_start_top.x(), pnt_start_top.y(), -1, true);
 	int new_yb = doMoveY(pnt_start_bottom.x(), pnt_start_bottom.y(), 1, false);
 
-	wid->move(pnt_start_top.x(), new_yt + 1);
-	wid->resize(wid->width(), new_yb-new_yt - 1);
+    wid->setGeometry(pnt_start_top.x(), new_yt + 1, wid->width(), new_yb-new_yt - 1);
 }
 
 void Mover::quickHor() {
@@ -212,14 +211,13 @@ void Mover::quickHor() {
 	int new_xl = doMoveX(pnt_start_left.x(), pnt_start_left.y(), -1, true);
 	int new_xr = doMoveX(pnt_start_right.x(), pnt_start_right.y(), 1, false);
 
-	wid->move(new_xl + 1, pnt_start_left.y());
-	wid->resize(new_xr-new_xl - 1, wid->height());
+    wid->setGeometry(new_xl + 1, pnt_start_left.y(), new_xr-new_xl - 1, wid->height());
 }
 
 void Mover::moveToCursor()
 {
-    wid->resize(10, 10);
-	wid->move(wid->cursor().pos().x(), wid->cursor().pos().y());
+    QPoint cpo = wid->cursor().pos();
+    wid->setGeometry(cpo.x(), cpo.y(), 10, 10);
 }
 
 void Mover::toggleSmallSize() {
