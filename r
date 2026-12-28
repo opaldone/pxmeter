@@ -13,11 +13,19 @@ declare CM="/mnt/terik/a_my/Qt/qt6/Tools/CMake/bin/cmake"
 declare CML="/mnt/terik/a_my/Qt/qt6/6.12.0/gcc_64/lib/cmake/Qt6"
 
 if [[ ! $par ]]; then
-    "$pro/bin/$proj"
+    clear
+
+    if ! "$pro/bin/$proj"; then
+        echo
+        exit 1
+    fi
+
     exit 0
 fi
 
 if [[ $par == "b" ]]; then
+    clear
+
     if ! "$CM" --build "./mk" -j; then
         echo
         exit 1

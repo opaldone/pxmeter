@@ -1,28 +1,12 @@
 cmake_minimum_required(VERSION 3.19)
 project(pxmeter LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core)
-find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets)
-find_package(QT NAMES Qt6 REQUIRED COMPONENTS Widgets)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
 
 qt_standard_project_setup()
 
 qt_add_executable(pxmeter
     main.cpp
-
-	cms/pxopacity/pxopacity.h
-	cms/pxrules/pxrules.h
-	cms/pxutils/pxdragger.h
-	cms/mover/mover.h
-	cms/pxwindow/pxwindow.h
-	cms/pxinfo/pxinfo.h
-	cms/pxrule/pxrule.h
-	cms/pxzoomic/pxzoomic.h
-	cms/pxsize/pxsize.h
-	cms/pxcolorinfo/pxcolorinfo.h
-	cms/pxcoloric/pxcoloric.h
-
 	cms/pxopacity/pxopacity.cpp
 	cms/pxutils/pxdragger.cpp
 	cms/mover/mover.cpp
@@ -38,19 +22,18 @@ qt_add_executable(pxmeter
 
 target_link_libraries(pxmeter
     PRIVATE
-        Qt::Core
+        Qt6::Core
+        Qt6::Widgets
 )
 
-target_link_libraries(pxmeter PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
+set_target_properties(pxmeter PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/../bin"
+)
 
 install(TARGETS pxmeter
     BUNDLE  DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-)
-
-set_target_properties(pxmeter PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/../bin"
 )
 
 if(MSVC)
