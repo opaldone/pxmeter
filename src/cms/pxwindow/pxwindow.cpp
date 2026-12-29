@@ -1,5 +1,8 @@
 ﻿#include <QApplication>
 #include <QScreen>
+#include <QMenu>
+#include <QKeySequence>
+#include <qnamespace.h>
 #include "pxwindow.h"
 #include "../mover/mover.h"
 #include "../pxrules/pxrules.h"
@@ -7,6 +10,12 @@
 #include "../pxopacity/pxopacity.h"
 #include "../pxsize/pxsize.h"
 #include "../pxcolorinfo/pxcolorinfo.h"
+
+struct ActionSpec {
+    QString caption;
+    QKeySequence shortcut;
+    std::function<void()> handler;
+};
 
 PxWindow::PxWindow(QWidget *parent): PxDragger(parent)
 {
@@ -29,6 +38,8 @@ PxWindow::PxWindow(QWidget *parent): PxDragger(parent)
 
 	setGeometry(rec.width()/2, rec.height()/2, 50, 50);
 	setCursor(Qt::ClosedHandCursor);
+
+    ctx_menu();
 }
 
 void PxWindow::delColorInfo()
@@ -153,125 +164,154 @@ void PxWindow::moveEvent(QMoveEvent *ev)
     timer_motion->start();
 }
 
-void PxWindow::keyPressEvent(QKeyEvent *ev)
+void PxWindow::ctx_menu()
 {
-    PxDragger::keyPressEvent(ev);
+    cmenu = new QMenu(this);
+    cmenu->setStyleSheet(
+        QString("QMenu::separator{height:1px;background-color:%1;}")
+        .arg("#474e55"));
 
-	switch (ev->key()) {
-		case Qt::Key_H:
-            if (ev->modifiers() == (Qt::AltModifier | Qt::ShiftModifier)) {
-                mv->resizeHor(-1 * BIG_STEP);
-            } else if (ev->modifiers() == Qt::ControlModifier) {
-                mv->findLeft();
-            } else if (ev->modifiers() == Qt::ShiftModifier) {
-                mv->resizeHor(-1);
-            } else if (ev->modifiers() == Qt::AltModifier) {
-                mv->moveHor(-1 * BIG_STEP);
-            } else {
-                mv->moveHor(-1);
-            }
-			break;
-		case Qt::Key_L:
-            if (ev->modifiers() == (Qt::AltModifier | Qt::ShiftModifier)) {
-                mv->resizeHor(BIG_STEP);
-            } else if (ev->modifiers() == Qt::ControlModifier) {
-                mv->stretchRight();
-            } else if (ev->modifiers() == Qt::ShiftModifier) {
-                mv->resizeHor(1);
-            } else if (ev->modifiers() == Qt::AltModifier) {
-                mv->moveHor(BIG_STEP);
-            } else {
-                mv->moveHor(1);
-            }
-            break;
-		case Qt::Key_K:
-            if (ev->modifiers() == (Qt::AltModifier | Qt::ShiftModifier)) {
-                mv->resizeVer(-1 * BIG_STEP);
-            } else if (ev->modifiers() == Qt::ControlModifier) {
-                mv->findUp();
-            } else if (ev->modifiers() == Qt::ShiftModifier) {
-                mv->resizeVer(-1);
-            } else if (ev->modifiers() == Qt::AltModifier) {
-                mv->moveVer(-1 * BIG_STEP);
-            } else {
-                mv->moveVer(-1);
-            }
-			break;
-		case Qt::Key_J:
-            if (ev->modifiers() == (Qt::AltModifier | Qt::ShiftModifier)) {
-                mv->resizeVer(BIG_STEP);
-            } else if (ev->modifiers() == Qt::ControlModifier) {
-                mv->stretchDown();
-            } else if (ev->modifiers() == Qt::ShiftModifier) {
-                mv->resizeVer(1);
-            } else if (ev->modifiers() == Qt::AltModifier) {
-                mv->moveVer(BIG_STEP);
-            } else {
-                mv->moveVer(1);
-            }
-            break;
-        case Qt::Key_V:
+    const ActionSpec actions[] = {
+        {"Move to cursor",  Qt::Key_F, [this]() {
+            mv->moveToCursor();
+        }},
+        {"Quick vertical size",  Qt::Key_V, [this]() {
             mv->quickVert();
-            break;
-        case Qt::Key_G:
+        }},
+        {"Quick horizontal size",  Qt::Key_G, [this]() {
             mv->quickHor();
-            break;
-		case Qt::Key_X:
-			QApplication::exit();
-			break;
-        case Qt::Key_Q:
+        }},
+        {"Reset size",  Qt::Key_S, [this]() {
+            mv->resetSize();
+        }},
+        {"Toggle size",  Qt::Key_D, [this]() {
+            mv->toggleSmallSize();
+        }},
+        {"Toggle color",  Qt::Key_C, [this]() {
+            recolor();
+        }},
+        {"Toggle lines",  Qt::Key_M, [this]() {
+            toggleLines();
+            activateWindow();
+        }},
+        {"", {}, nullptr},
+        {"Color window...",  Qt::Key_Q, [this]() {
             if (colorinfo) {
                 delColorInfo();
             } else {
                 colorinfo = new PxColorInfo(this);
                 activateWindow();
             }
-			break;
-		case Qt::Key_W:
+        }},
+        {"Zoom window...",  Qt::Key_W, [this]() {
             if (info) {
                 delInfo();
             } else {
                 info = new PxInfo(this);
                 activateWindow();
             }
-			break;
-		case Qt::Key_E:
+        }},
+        {"Opacity window...",  Qt::Key_E, [this]() {
 			if (opac) {
                 delOpacity();
 			} else {
 				opac = new PxOpacity(this);
                 activateWindow();
 			}
-			break;
-		case Qt::Key_R:
+        }},
+        {"Set width...",  Qt::Key_R, [this]() {
             mv->sizeDlg(false);
-			break;
-		case Qt::Key_T:
+        }},
+        {"Set height...",  Qt::Key_T, [this]() {
             mv->sizeDlg(true);
-			break;
-		case Qt::Key_C:
-			recolor();
-			break;
-		case Qt::Key_S:
-            mv->resetSize();
-			break;
-		case Qt::Key_D:
-            mv->toggleSmallSize();
-			break;
-		case Qt::Key_F:
-			mv->moveToCursor();
-			break;
-		case Qt::Key_M:
-			toggleLines();
-            activateWindow();
-			break;
-		case Qt::Key_I:
-			if (ev->modifiers() == Qt::AltModifier) {
-				qDebug() << "debug image";
-				mv->debugImg();
-			}
-			break;
-		default:
-			break;
-	}
+        }},
+        {"", {}, nullptr},
+        {"Left",  Qt::Key_H, [this]() {
+            mv->moveHor(-1);
+        }},
+        {"Big left",  QKeySequence(Qt::ALT | Qt::Key_H), [this]() {
+            mv->moveHor(-1 * BIG_STEP);
+        }},
+        {"Resize left", QKeySequence(Qt::SHIFT | Qt::Key_H), [this]() {
+            mv->resizeHor(-1);
+        }},
+        {"Big resize left", QKeySequence(Qt::ALT | Qt::SHIFT | Qt::Key_H), [this]() {
+            mv->resizeHor(-1 * BIG_STEP);
+        }},
+        {"Find left", QKeySequence(Qt::CTRL | Qt::Key_H), [this]() {
+            mv->findLeft();
+        }},
+        {"", {}, nullptr},
+        {"Right",  Qt::Key_L, [this]() {
+            mv->moveHor(1);
+        }},
+        {"Big right",  QKeySequence(Qt::ALT | Qt::Key_L), [this]() {
+            mv->moveHor(BIG_STEP);
+        }},
+        {"Resize right", QKeySequence(Qt::SHIFT | Qt::Key_L), [this]() {
+            mv->resizeHor(1);
+        }},
+        {"Big resize right", QKeySequence(Qt::ALT | Qt::SHIFT | Qt::Key_L), [this]() {
+            mv->resizeHor(BIG_STEP);
+        }},
+        {"Stretch right", QKeySequence(Qt::CTRL | Qt::Key_L), [this]() {
+            mv->stretchRight();
+        }},
+        {"", {}, nullptr},
+        {"Up",  Qt::Key_K, [this]() {
+            mv->moveVer(-1);
+        }},
+        {"Big up",  QKeySequence(Qt::ALT | Qt::Key_K), [this]() {
+            mv->moveVer(-1 * BIG_STEP);
+        }},
+        {"Resize up",  QKeySequence(Qt::SHIFT | Qt::Key_K), [this]() {
+            mv->resizeVer(-1);
+        }},
+        {"Big resize up",  QKeySequence(Qt::ALT | Qt::SHIFT | Qt::Key_K), [this]() {
+            mv->resizeVer(-1 * BIG_STEP);
+        }},
+        {"Find up",  QKeySequence(Qt::CTRL | Qt::Key_K), [this]() {
+            mv->findUp();
+        }},
+        {"", {}, nullptr},
+        {"Down",  Qt::Key_J, [this]() {
+            mv->moveVer(1);
+        }},
+        {"Big down",  QKeySequence(Qt::ALT | Qt::Key_J), [this]() {
+            mv->moveVer(BIG_STEP);
+        }},
+        {"Resize down",  QKeySequence(Qt::SHIFT | Qt::Key_J), [this]() {
+            mv->resizeVer(1);
+        }},
+        {"Big resize down",  QKeySequence(Qt::ALT | Qt::SHIFT | Qt::Key_J), [this]() {
+            mv->resizeVer(BIG_STEP);
+        }},
+        {"Stretch down",  QKeySequence(Qt::CTRL | Qt::Key_J), [this]() {
+            mv->stretchDown();
+        }},
+        {"", {}, nullptr},
+        {"Debug image",  QKeySequence(Qt::ALT | Qt::Key_I), [this]() {
+            qDebug() << "debug image";
+            mv->debugImg();
+        }},
+        {"", {}, nullptr},
+        {"Exit",  Qt::Key_X, [=]() {
+            QApplication::exit();
+        }},
+    };
+
+    for (const auto &spe : actions) {
+        if (spe.caption.isEmpty()) {
+            cmenu->addSeparator();
+            continue;
+        }
+
+        QAction *act = cmenu->addAction(spe.caption, spe.shortcut, this, spe.handler);
+        addAction(act);
+    }
+}
+
+void PxWindow::contextMenuEvent(QContextMenuEvent* ev)
+{
+    cmenu->exec(ev->globalPos());
 }
