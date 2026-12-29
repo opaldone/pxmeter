@@ -10,6 +10,7 @@ class PxInfo;
 class PxOpacity;
 class PxSize;
 class PxColorInfo;
+class QMenu;
 
 class PxWindow: public PxDragger
 {
@@ -28,6 +29,7 @@ class PxWindow: public PxDragger
 		PxOpacity *opac = nullptr;
 		PxSize *msize = nullptr;
 		PxColorInfo *colorinfo = nullptr;
+        QMenu *cmenu = nullptr;
 
 		void updMagnify();
 		void updColorInfo();
@@ -37,6 +39,7 @@ class PxWindow: public PxDragger
 		void delOpacity();
 		void toggleLines();
         void check_pos();
+        void ctx_menu();
 
     private slots:
         void timer_motion_finished();
@@ -47,7 +50,7 @@ class PxWindow: public PxDragger
 	protected:
 		virtual void resizeEvent(QResizeEvent *ev) override;
 		virtual void moveEvent(QMoveEvent *ev) override;
-		virtual void keyPressEvent(QKeyEvent *ev) override;
+        virtual void contextMenuEvent(QContextMenuEvent* pe) override;
 };
 
 #endif // PXWINDOW_H

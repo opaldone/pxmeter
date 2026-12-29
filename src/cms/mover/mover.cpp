@@ -245,30 +245,40 @@ void Mover::resetSize() {
 
 void Mover::sizeDlg(bool isVert)
 {
-	bool ok = false;
-    QString *title = nullptr;
-    int val = 0;
+    QInputDialog *dlg = new QInputDialog(wid);
+    dlg->setStyleSheet(
+        "QDialogButtonBox{dialogbuttonbox-buttons-have-icons:0}"
+        "QInputDialog,QLabel,QSpinBox,QLineEdit,QPushButton{font-family:'Roboto Mono','monosapce';font-size:14px;line-height:18px}"
+    );
+    dlg->setLabelText(QObject::tr("Enter a value"));
+    dlg->setOkButtonText(QObject::tr("Set"));
+    dlg->setCancelButtonText(QObject::tr("Cancel"));
+    dlg->setInputMode(QInputDialog::IntInput);
+    dlg->setIntRange(1, 3000);
+    dlg->setIntStep(10);
 
 	if (isVert) {
-		title = new QString("New Height");
-		val = wid->height();
+        dlg->setWindowTitle("New Height");
+        dlg->setIntValue(wid->height());
 	} else {
-        title = new QString("New Width");
-        val = wid->width();
+        dlg->setWindowTitle("New Width");
+        dlg->setIntValue(wid->width());
     }
 
-	int i = QInputDialog::getInt(wid, *title,
-		"", val, 3, 3000, 10, &ok, Qt::WindowStaysOnTopHint
-	);
+    int val = 0;
 
-	if (!ok) return;
+    if (dlg->exec() == QDialog::Accepted) {
+        val = dlg->intValue();
+    }
+
+    if (val <= 0) return;
 
 	if (isVert) {
-		wid->resize(wid->width(), i);
+		wid->resize(wid->width(), val);
 		return;
 	}
 
-	wid->resize(i, wid->height());
+	wid->resize(val, wid->height());
 }
 
 void Mover::debugImg()
